@@ -1,0 +1,190 @@
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  CUSTOMER
+  ARTIST
+  ADMIN
+}
+
+enum ArtworkStatus {
+  DRAFT
+  PUBLISHED
+  SOLD
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  phone     String   @unique
+  name      String
+  role      UserRole @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  artist    ArtistProfile?
+  orders    Order[]
+  favorites Favorite[]
+}
+
+model ArtistProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug        String   @unique
+  displayName String
+  bio         String?  @db.Text
+  city        String?
+  avatarUrl   String?
+  coverUrl    String?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  artworks    Artwork[]
+}
+
+model Gallery {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  name      String
+  city      String?
+  bio       String?  @db.Text
+  logoUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  artworks  Artwork[]
+}
+
+model Artwork {
+  id          String        @id @default(uuid())
+  slug        String        @unique
+  title       String
+  artistId    String
+  artist      ArtistProfile @relation(fields: [artistId], references: [id], onDelete: Restrict)
+  galleryId   String?
+  gallery     Gallery?      @relation(fields: [galleryId], references: [id], onDelete: SetNull)
+  category    String
+  medium      String
+  dimensions  String?
+  year        Int?
+  price       Int
+  description String?       @db.Text
+  // آرایه‌ای از نشانی تصاویر
+  images      Json?
+  status      ArtworkStatus @default(PUBLISHED)
+  featured    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  orderItems  OrderItem[]
+  favorites   Favorite[]
+
+  @@index([artistId])
+  @@index([category])
+  @@index([status])
+  @@index([featured])
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artworkId String
+  artwork   Artwork  @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, artworkId])
+}
+
+model Order {
+  id           String       @id @default(uuid())
+  code         String       @unique
+  userId       String?
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName String
+  phone        String
+  city         String
+  address      String       @db.Text
+  postalCode   String?
+  note         String?      @db.Text
+  total        Int
+  status       OrderStatus  @default(PENDING)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  items        OrderItem[]
+
+  @@index([phone])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  artworkId String
+  artwork   Artwork @relation(fields: [artworkId], references: [id], onDelete: Restrict)
+  title     String
+  price     Int
+
+  @@index([orderId])
+  @@index([artworkId])
+}
+
+model CommissionRequest {
+  id          String   @id @default(uuid())
+  name        String
+  phone       String
+  budget      Int?
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+}
+
+model Exhibition {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  title       String
+  venue       String
+  city        String
+  startsOn    DateTime
+  endsOn      DateTime?
+  description String?   @db.Text
+  imageUrl    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model JournalPost {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  title       String
+  excerpt     String?  @db.Text
+  body        String   @db.Text
+  coverUrl    String?
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContactMessage {
+  id          String   @id @default(uuid())
+  name        String
+  contact     String
+  message     String   @db.Text
+  createdAt   DateTime @default(now())
+}

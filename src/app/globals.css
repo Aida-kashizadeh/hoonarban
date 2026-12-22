@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/*
+ * سیستم طراحی هنربان — بر اساس برندبوک BAN (نسخه ۷)
+ * رنگ اصلی: شرابی (#651F32) — مکمل: شامپاینی (#D8C8A8) — طلایی مات: (#B69A62)
+ * زمینه: استخوانی (#F5F1E8) — متن: ذغالی (#242424) — سطح: سفید (#FFFFFF)
+ * لحن بصری: ویرایشی، قاب‌های باز، خطوط طلایی ظریف، فضای سخاوتمندانه.
+ */
+@theme {
+  --font-sans: var(--font-vazir), Tahoma, sans-serif;
+
+  /* طیف شرابی (اصلی) */
+  --color-burgundy-50: #fbf3f5;
+  --color-burgundy-100: #f4e3e8;
+  --color-burgundy-200: #e7c4cd;
+  --color-burgundy-300: #d39aa9;
+  --color-burgundy-400: #b96a7e;
+  --color-burgundy-500: #9c4159;
+  --color-burgundy-600: #7d2c43;
+  --color-burgundy-700: #651f32;
+  --color-burgundy-800: #521a29;
+  --color-burgundy-900: #431622;
+  --color-burgundy-950: #2a0c14;
+
+  /* طیف شامپاینی/طلایی */
+  --color-gold-50: #faf6ee;
+  --color-gold-100: #f3ead8;
+  --color-gold-200: #e7d5b2;
+  --color-gold-300: #d8c8a8;
+  --color-gold-400: #c7b287;
+  --color-gold-500: #b69a62;
+  --color-gold-600: #9a7f4c;
+  --color-gold-700: #7c653d;
+  --color-gold-800: #5c4b2f;
+  --color-gold-900: #413521;
+
+  --color-ink: #242424;
+  --color-ivory: #f5f1e8;
+  --color-success: #287a50;
+  --color-error: #b42318;
+  --color-warning: #8a5200;
+  --color-info: #175cd3;
+
+  --radius-4xl: 2rem;
+}
+
+:root {
+  --brand-gradient: linear-gradient(120deg, #651f32 0%, #7d2c43 60%, #9c4159 100%);
+  --gold-gradient: linear-gradient(120deg, #b69a62 0%, #d8c8a8 100%);
+  --soft-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 48px -28px rgba(101, 31, 50, 0.22);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f5f1e8;
+  color: var(--color-ink);
+  font-family: var(--font-vazir), Tahoma, sans-serif;
+  min-height: 100vh;
+}
+
+/* هاله‌های بسیار ملایم زمینه */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 30rem at 100% -10%, rgba(101, 31, 50, 0.08), transparent 60%),
+    radial-gradient(34rem 26rem at -10% 30%, rgba(182, 154, 98, 0.14), transparent 60%);
+}
+
+::selection {
+  background: #651f32;
+  color: #fff;
+}
+
+@layer components {
+  .card {
+    background: #ffffff;
+    border: 1px solid rgba(182, 154, 98, 0.22);
+    box-shadow: var(--soft-shadow);
+  }
+
+  .panel {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(182, 154, 98, 0.24);
+    box-shadow: var(--soft-shadow);
+  }
+
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(182, 154, 98, 0.6), transparent);
+  }
+
+  /* دکمه اصلی — شرابی با متن سفید (WCAG AA) */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #651f32;
+    color: #fff;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 0.7rem 1.4rem;
+    font-size: 0.8125rem;
+    box-shadow: 0 12px 26px -14px rgba(101, 31, 50, 0.55);
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+  .btn-primary:hover {
+    background: #521a29;
+    box-shadow: 0 16px 30px -14px rgba(101, 31, 50, 0.6);
+  }
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* دکمه ثانویه با قاب طلایی */
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: transparent;
+    border: 1px solid rgba(101, 31, 50, 0.28);
+    color: #651f32;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.7rem 1.4rem;
+    font-size: 0.8125rem;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+  }
+  .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(101, 31, 50, 0.5);
+  }
+
+  .input-soft {
+    width: 100%;
+    background: #fff;
+    border: 1px solid rgba(36, 36, 36, 0.14);
+    border-radius: 0.9rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .input-soft::placeholder {
+    color: #9a958c;
+  }
+  .input-soft:focus {
+    outline: none;
+    border-color: #b69a62;
+    box-shadow: 0 0 0 4px rgba(182, 154, 98, 0.18);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(182, 154, 98, 0.4);
+    color: #651f32;
+  }
+
+  /* قاب باز اثر هنری: حاشیه سفید و خط طلایی نازک */
+  .art-frame {
+    background: #fff;
+    padding: 0.65rem;
+    border: 1px solid rgba(182, 154, 98, 0.3);
+    box-shadow: 0 20px 44px -28px rgba(36, 36, 36, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
