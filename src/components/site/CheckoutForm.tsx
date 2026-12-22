@@ -33,6 +33,7 @@ export default function CheckoutForm() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!items) return;
     setError('');
     setSubmitting(true);
     const fd = new FormData(e.currentTarget);
