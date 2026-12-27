@@ -1,11 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CalendarDays, MapPin, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin } from 'lucide-react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SiteFooter from '@/components/site/SiteFooter';
+import HeroBanner, { type HeroSlide } from '@/components/site/HeroBanner';
+import CategoryStrip from '@/components/site/CategoryStrip';
+import ArtworkCarousel, { type CarouselArtwork } from '@/components/site/ArtworkCarousel';
+import ExhibitionPromo from '@/components/site/ExhibitionPromo';
 import ArtworkCard from '@/components/site/ArtworkCard';
 import { prisma } from '@/lib/prisma';
-import { CATEGORIES } from '@/lib/categories';
 import { formatJalali, safeImageList } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +19,7 @@ export default async function HomePage() {
       where: { status: 'PUBLISHED', featured: true },
       include: { artist: true },
       orderBy: { createdAt: 'desc' },
-      take: 6,
+      take: 8,
     }),
     prisma.artwork.findMany({
       where: { status: 'PUBLISHED' },
@@ -33,136 +36,51 @@ export default async function HomePage() {
     prisma.journalPost.findMany({ orderBy: { publishedAt: 'desc' }, take: 3 }),
   ]);
 
-  const hero = featured[0] ?? latest[0];
-  const heroImage = hero ? safeImageList(hero.images)[0] : undefined;
   const showcase = featured.length > 0 ? featured : latest;
+
+  // اسلایدهای بنر اصلی: تصویر نقاشی بنر + دو اثر برگزیده بعدی
+  const heroSlides: HeroSlide[] = [
+    {
+      slug: showcase[0]?.slug ?? '',
+      title: showcase[0]?.title ?? 'هنربان',
+      image: '/images/hoonarban/hero-woman.jpg',
+    },
+    ...showcase.slice(1, 3).map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      image: safeImageList(a.images)[0],
+    })),
+  ];
+
+  // کارت‌های اسلایدر «گزیده آثار هنری»
+  const carousel: CarouselArtwork[] = showcase.slice(0, 8).map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    price: a.price,
+    category: a.category,
+    medium: a.medium,
+    image: safeImageList(a.images)[0],
+  }));
+
+  // تصویر بنر نمایشگاه‌ها از نخستین نمایشگاه دارای تصویر
+  const promoImage = exhibitions.map((e) => e.imageUrl).find((u): u is string => Boolean(u)) ?? null;
 
   return (
     <div className="min-h-screen">
       <SiteHeader />
 
-      {/* بخش قهرمان */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-10 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center">
-        <div className="space-y-6">
-          <span className="chip">
-            <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-            بازار آنلاین آثار هنری
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.35] text-ink">
-            هنر اصیل،
-            <br />
-            <span className="text-burgundy-700">در دسترس شما.</span>
-          </h1>
-          <p className="text-sm sm:text-base text-stone-600 leading-loose max-w-xl">
-            آثار هنرمندان و گالری‌های ایرانی را کشف کنید؛ از نقاشی و خوشنویسی تا عکاسی و مجسمه‌سازی، با قیمت شفاف و
-            داستان هنرمند پشت هر اثر.
-          </p>
+      {/* بنر اصلی: عنوان، دکمه‌ها و تصویر آثار برگزیده */}
+      <HeroBanner slides={heroSlides} />
 
-          <form action="/artworks" className="panel rounded-full p-1.5 flex items-center gap-2 max-w-xl">
-            <Search className="w-4 h-4 text-gold-600 mr-3 shrink-0" />
-            <input
-              name="q"
-              placeholder="جستجوی اثر، هنرمند یا سبک..."
-              className="flex-1 min-w-0 bg-transparent text-sm py-2.5 focus:outline-none placeholder:text-stone-400"
-              aria-label="جستجو"
-            />
-            <button type="submit" className="btn-primary shrink-0">جستجو</button>
-          </form>
+      {/* نوار دسته‌بندی‌ها که روی لبه پایینی بنر نشسته */}
+      <CategoryStrip />
 
-          <div className="flex flex-wrap gap-3">
-            <Link href="/artworks" className="btn-primary">
-              کشف آثار
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <Link href="/contact?subject=commission" className="btn-outline">
-              سفارش اختصاصی اثر
-            </Link>
-          </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 space-y-20 pt-12 pb-10">
+        {/* گزیده آثار هنری + بنر نمایشگاه‌ها */}
+        <div className="grid gap-6 lg:gap-8 lg:grid-cols-[1.75fr_1fr] items-start">
+          <ArtworkCarousel artworks={carousel} />
+          <ExhibitionPromo image={promoImage} />
         </div>
-
-        <div className="relative">
-          <div className="absolute -inset-6 rounded-[2.5rem] bg-gold-200/40 blur-2xl" aria-hidden="true" />
-          {hero ? (
-            <Link href={`/artworks/${hero.slug}`} className="relative block art-frame rounded-sm max-w-md mx-auto">
-              <div className="aspect-[4/5] overflow-hidden bg-gold-50">
-                {heroImage && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={heroImage} alt={hero.title} className="w-full h-full object-cover" />
-                )}
-              </div>
-              <div className="pt-3 px-1 flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-sm font-black text-ink">{hero.title}</div>
-                  <div className="text-[11px] text-stone-500">{hero.artist.displayName}</div>
-                </div>
-                <span className="text-[10px] font-bold text-gold-700 tracking-wide">اثر منتخب</span>
-              </div>
-            </Link>
-          ) : (
-            <div className="art-frame rounded-sm max-w-md mx-auto aspect-[4/5] flex items-center justify-center text-xs text-stone-400">
-              به‌زودی آثار هنری در هنربان
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* دسته‌بندی‌ها */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {CATEGORIES.map((c) => {
-            const Icon = c.icon;
-            return (
-              <Link
-                key={c.id}
-                href={`/artworks?category=${c.id}`}
-                className="card rounded-2xl p-4 space-y-2 hover:border-burgundy-300 transition group"
-              >
-                <span className={`inline-flex w-9 h-9 rounded-xl items-center justify-center ${c.tint}`}>
-                  <Icon className="w-4 h-4" />
-                </span>
-                <div className="text-xs font-black text-ink group-hover:text-burgundy-700">{c.label}</div>
-                <div className="text-[10px] text-stone-500 leading-relaxed">{c.desc}</div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 space-y-20 py-10">
-        {/* آثار منتخب */}
-        <section className="space-y-6">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-black text-ink">آثار منتخب</h2>
-              <p className="text-xs text-stone-500 mt-1">انتخابی از تازه‌ترین و برگزیده‌ترین آثار هنرمندان</p>
-            </div>
-            <Link href="/artworks" className="btn-outline shrink-0 text-xs">
-              همه آثار
-              <ArrowLeft className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          <div className="gold-rule" />
-          {showcase.length === 0 ? (
-            <div className="panel rounded-3xl p-10 text-center text-xs text-stone-500">هنوز اثری منتشر نشده است.</div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
-              {showcase.slice(0, 8).map((a) => (
-                <ArtworkCard
-                  key={a.id}
-                  artwork={{
-                    slug: a.slug,
-                    title: a.title,
-                    price: a.price,
-                    category: a.category,
-                    images: a.images,
-                    artistName: a.artist.displayName,
-                    artistSlug: a.artist.slug,
-                  }}
-                />
-              ))}
-            </div>
-          )}
-        </section>
 
         {/* هنرمندان */}
         <section className="space-y-6">
@@ -234,12 +152,45 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* ژورنال */}
+        {/* همه آثار */}
+        {latest.length > 0 && (
+          <section className="space-y-6">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-black text-ink">تازه‌ترین آثار</h2>
+                <p className="text-xs text-stone-500 mt-1">آخرین آثار منتشرشده هنرمندان هنربان</p>
+              </div>
+              <Link href="/artworks" className="btn-outline shrink-0 text-xs">
+                همه آثار
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="gold-rule" />
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
+              {latest.map((a) => (
+                <ArtworkCard
+                  key={a.id}
+                  artwork={{
+                    slug: a.slug,
+                    title: a.title,
+                    price: a.price,
+                    category: a.category,
+                    images: a.images,
+                    artistName: a.artist.displayName,
+                    artistSlug: a.artist.slug,
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* مجله هنر */}
         {posts.length > 0 && (
           <section className="space-y-6">
             <div className="flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-black text-ink">ژورنال هنربان</h2>
+                <h2 className="text-2xl font-black text-ink">مجله هنر</h2>
                 <p className="text-xs text-stone-500 mt-1">یادداشت‌هایی درباره هنر، هنرمندان و شیوه خرید اثر</p>
               </div>
               <Link href="/journal" className="btn-outline shrink-0 text-xs">
