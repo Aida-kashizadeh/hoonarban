@@ -6,6 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { hasAdminSession } from '@/lib/session';
 import { ArtworkStatus, OrderStatus } from '@prisma/client';
+import { saveSettings } from '@/lib/settings';
 
 async function requireAdmin() {
   if (!(await hasAdminSession())) redirect('/admin-login');
@@ -99,6 +100,34 @@ export async function deleteArtwork(formData: FormData) {
   }
   refreshPublic('/artworks');
   redirect('/admin/artworks?deleted=1');
+}
+
+// تایید اثری که هنرمند ثبت کرده و هزینه‌اش را پرداخت کرده است
+export async function approveArtwork(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, 'id');
+  if (id) await prisma.artwork.update({ where: { id }, data: { status: 'PUBLISHED' } }).catch(() => undefined);
+  refreshPublic('/artworks');
+  redirect('/admin/artworks?approved=1');
+}
+
+// رد اثر: بایگانی می‌شود و در سایت نمایش داده نمی‌شود
+export async function rejectArtwork(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, 'id');
+  if (id) await prisma.artwork.update({ where: { id }, data: { status: 'ARCHIVED' } }).catch(() => undefined);
+  refreshPublic('/artworks');
+  redirect('/admin/artworks?rejected=1');
+}
+
+/* ───────── تنظیمات ───────── */
+
+export async function saveMarketplaceSettings(formData: FormData) {
+  await requireAdmin();
+  const listingFee = int(formData, 'listingFee') ?? 0;
+  const featuredFee = int(formData, 'featuredFee') ?? 0;
+  await saveSettings({ listingFee, featuredFee });
+  redirect('/admin/settings?saved=1');
 }
 
 /* ───────── هنرمندان ───────── */

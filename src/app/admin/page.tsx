@@ -7,8 +7,9 @@ import { formatJalali, formatToman } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard() {
-  const [artworks, artists, orders, pendingOrders, messages, posts, recentOrders, recentMessages] = await Promise.all([
+  const [artworks, pendingArtworks, artists, orders, pendingOrders, messages, posts, recentOrders, recentMessages] = await Promise.all([
     prisma.artwork.count({ where: { status: 'PUBLISHED' } }),
+    prisma.artwork.count({ where: { status: 'PENDING' } }),
     prisma.artistProfile.count(),
     prisma.order.count(),
     prisma.order.count({ where: { status: 'PENDING' } }),
@@ -19,7 +20,7 @@ export default async function AdminDashboard() {
   ]);
 
   const cards = [
-    { label: 'آثار منتشرشده', value: artworks, href: '/admin/artworks', icon: Palette },
+    { label: 'آثار منتشرشده', value: artworks, href: '/admin/artworks', icon: Palette, note: pendingArtworks ? `${pendingArtworks.toLocaleString('fa-IR')} در انتظار تایید` : undefined },
     { label: 'هنرمندان', value: artists, href: '/admin/artists', icon: Brush },
     { label: 'سفارش‌ها', value: orders, href: '/admin/orders', icon: ShoppingBag, note: `${pendingOrders} در انتظار` },
     { label: 'پیام‌های تماس', value: messages, href: '/admin/messages', icon: MessageSquare },

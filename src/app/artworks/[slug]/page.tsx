@@ -21,7 +21,7 @@ export default async function ArtworkDetailPage({ params }: { params: Promise<{ 
     include: { artist: true, gallery: true },
   });
 
-  if (!artwork || artwork.status === 'DRAFT' || artwork.status === 'ARCHIVED') notFound();
+  if (!artwork || (artwork.status !== 'PUBLISHED' && artwork.status !== 'SOLD')) notFound();
 
   const category = getCategory(artwork.category);
   const CategoryIcon = category.icon;

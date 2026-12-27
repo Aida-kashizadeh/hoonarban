@@ -14,6 +14,8 @@ enum UserRole {
 
 enum ArtworkStatus {
   DRAFT
+  // ارسال‌شده توسط هنرمند و در انتظار تایید مدیر
+  PENDING
   PUBLISHED
   SOLD
   ARCHIVED
@@ -93,6 +95,10 @@ model Artwork {
 
   orderItems  OrderItem[]
   favorites   Favorite[]
+  payments    Payment[]
+  // زمان پرداخت هزینه‌های هنرمند برای این آگهی (انتشار و نمایش ویژه)
+  listingPaidAt  DateTime?
+  featuredPaidAt DateTime?
 
   @@index([artistId])
   @@index([category])
@@ -187,4 +193,29 @@ model ContactMessage {
   contact     String
   message     String   @db.Text
   createdAt   DateTime @default(now())
+}
+
+// تنظیمات قابل تغییر از پنل مدیریت (مثل هزینه انتشار آگهی و هزینه نمایش ویژه)
+model Setting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+// تراکنش پرداخت هنرمند: هزینه انتشار آگهی (LISTING) یا نمایش ویژه (FEATURED)
+model Payment {
+  id               String    @id @default(uuid())
+  artworkId        String
+  artwork          Artwork   @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+  purpose          String
+  amount           Int
+  status           String    @default("PENDING")
+  gatewayAuthority String?   @unique
+  gatewayRef       String?
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([artworkId])
+  @@index([purpose])
 }

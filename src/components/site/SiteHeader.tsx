@@ -19,6 +19,7 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
+  const [isArtist, setIsArtist] = useState(false);
 
   useEffect(() => {
     const update = () => setCount(readCart().length);
@@ -28,6 +29,20 @@ export default function SiteHeader() {
     return () => {
       window.removeEventListener(CART_EVENT, update);
       window.removeEventListener('storage', update);
+    };
+  }, []);
+
+  // اگر با حساب هنرمند وارد شده باشد، به‌جای ثبت‌نام، پنل هنرمند را نشان می‌دهیم
+  useEffect(() => {
+    let ignore = false;
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!ignore && data?.artist) setIsArtist(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      ignore = true;
     };
   }, []);
 
@@ -87,11 +102,11 @@ export default function SiteHeader() {
             )}
           </Link>
           <Link
-            href="/contact?subject=artist"
+            href={isArtist ? '/artist' : '/artist/login'}
             className="hidden sm:inline-flex items-center gap-1.5 bg-burgundy-700 text-white font-bold px-5 py-2.5 rounded-full text-xs hover:bg-burgundy-800 transition mr-1.5"
           >
             <User className="w-3.5 h-3.5" />
-            ثبت‌نام هنرمند
+            {isArtist ? 'پنل هنرمند' : 'ثبت‌نام هنرمند'}
           </Link>
           <button
             type="button"
@@ -116,6 +131,14 @@ export default function SiteHeader() {
               className="flex-1 min-w-0 bg-transparent text-xs focus:outline-none placeholder:text-stone-500"
             />
           </form>
+          <Link
+            href={isArtist ? '/artist' : '/artist/login'}
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-center gap-1.5 bg-burgundy-700 text-white font-bold px-4 py-2.5 rounded-full text-xs"
+          >
+            <User className="w-3.5 h-3.5" />
+            {isArtist ? 'پنل هنرمند' : 'ثبت‌نام هنرمند'}
+          </Link>
           <div className="grid grid-cols-2 gap-1">
             {NAV.map((n) => (
               <Link

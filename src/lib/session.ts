@@ -2,7 +2,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 
 export const ADMIN_COOKIE = 'hoonarban_admin';
+export const USER_COOKIE = 'hoonarban_user';
 const ADMIN_SESSION_DAYS = 7;
+const USER_SESSION_DAYS = 30;
 
 function getSecret() {
   const secret = process.env.AUTH_SECRET;
@@ -59,4 +61,21 @@ export async function hasAdminSession() {
 export async function clearAdminSession() {
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE);
+}
+
+// نشست کاربر عادی (هنرمند) — شناسه کاربر در کوکی امضاشده
+export async function setUserSession(userId: string) {
+  const maxAge = USER_SESSION_DAYS * 24 * 60 * 60;
+  const cookieStore = await cookies();
+  cookieStore.set(USER_COOKIE, createToken(userId, maxAge), cookieOptions(maxAge));
+}
+
+export async function getSessionUserId() {
+  const cookieStore = await cookies();
+  return verifyToken(cookieStore.get(USER_COOKIE)?.value);
+}
+
+export async function clearUserSession() {
+  const cookieStore = await cookies();
+  cookieStore.delete(USER_COOKIE);
 }

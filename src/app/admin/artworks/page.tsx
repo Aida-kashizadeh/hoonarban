@@ -4,12 +4,13 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { CATEGORIES } from '@/lib/categories';
 import { formatToman, safeImageList } from '@/lib/utils';
-import { deleteArtwork, saveArtwork } from '@/app/admin/actions';
+import { approveArtwork, deleteArtwork, rejectArtwork, saveArtwork } from '@/app/admin/actions';
 
 export const dynamic = 'force-dynamic';
 
 const STATUS_LABELS: Record<string, string> = {
   PUBLISHED: 'منتشرشده',
+  PENDING: 'در انتظار تایید',
   DRAFT: 'پیش‌نویس',
   SOLD: 'فروخته‌شده',
   ARCHIVED: 'بایگانی',
@@ -26,6 +27,7 @@ export default async function AdminArtworksPage({ searchParams }: { searchParams
   ]);
 
   const editImages = editing ? safeImageList(editing.images).join('\n') : '';
+  const pending = artworks.filter((a) => a.status === 'PENDING');
 
   return (
     <div className="space-y-6">
@@ -38,6 +40,36 @@ export default async function AdminArtworksPage({ searchParams }: { searchParams
 
       {sp.saved && <div className="bg-green-50 border border-green-200 text-success text-xs rounded-xl px-4 py-2.5">ذخیره شد.</div>}
       {sp.deleted && <div className="bg-amber-50 border border-amber-200 text-warning text-xs rounded-xl px-4 py-2.5">انجام شد.</div>}
+      {sp.approved && <div className="bg-green-50 border border-green-200 text-success text-xs rounded-xl px-4 py-2.5">اثر تایید و در سایت منتشر شد.</div>}
+      {sp.rejected && <div className="bg-amber-50 border border-amber-200 text-warning text-xs rounded-xl px-4 py-2.5">اثر بایگانی شد.</div>}
+
+      {pending.length > 0 && (
+        <section className="bg-sky-50/60 border border-sky-200 rounded-2xl p-5 space-y-3">
+          <h2 className="text-sm font-black text-info">در انتظار تایید ({pending.length.toLocaleString('fa-IR')})</h2>
+          <p className="text-[11px] text-stone-500">این آثار را هنرمندان ثبت کرده‌اند و هزینه انتشارشان را پرداخت کرده‌اند. با تایید، در سایت منتشر می‌شوند.</p>
+          <div className="space-y-2">
+            {pending.map((a) => (
+              <div key={a.id} className="bg-white border border-gold-200/60 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="min-w-0">
+                  <div className="font-bold text-ink">{a.title}</div>
+                  <div className="text-[11px] text-stone-500">{a.artist.displayName} — {formatToman(a.price)}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Link href={`/admin/artworks?edit=${a.id}`} className="btn-outline !py-2 !px-4 !text-[11px]">بررسی و ویرایش</Link>
+                  <form action={rejectArtwork}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button type="submit" className="border border-stone-300 text-stone-500 font-bold px-4 py-2 rounded-full text-[11px] hover:bg-stone-100 cursor-pointer">رد و بایگانی</button>
+                  </form>
+                  <form action={approveArtwork}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button type="submit" className="btn-primary !py-2 !px-4 !text-[11px]">تایید و انتشار</button>
+                  </form>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="bg-white border border-gold-300/40 rounded-2xl p-5 space-y-4">
         <h2 className="text-sm font-black text-ink flex items-center gap-2">

@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Newspaper,
   Palette,
+  Settings,
   ShoppingBag,
   Users,
   Loader2,
@@ -27,6 +28,7 @@ const NAV = [
   { href: '/admin/journal', label: 'ژورنال', icon: Newspaper },
   { href: '/admin/messages', label: 'پیام‌ها', icon: MessageSquare },
   { href: '/admin/users', label: 'کاربران', icon: Users },
+  { href: '/admin/settings', label: 'تنظیمات و هزینه‌ها', icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

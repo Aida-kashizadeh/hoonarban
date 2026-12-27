@@ -223,8 +223,8 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/contact?subject=artist" className="inline-flex items-center gap-2 bg-white text-burgundy-700 font-black px-6 py-3.5 rounded-full text-sm hover:bg-gold-50 transition">
-                درخواست همکاری
+              <Link href="/artist/login" className="inline-flex items-center gap-2 bg-white text-burgundy-700 font-black px-6 py-3.5 rounded-full text-sm hover:bg-gold-50 transition">
+                ورود و ثبت‌نام هنرمندان
               </Link>
               <Link href="/about" className="inline-flex items-center gap-2 border border-white/30 text-white font-bold px-5 py-3.5 rounded-full text-sm hover:bg-white/10 transition">
                 درباره هنربان

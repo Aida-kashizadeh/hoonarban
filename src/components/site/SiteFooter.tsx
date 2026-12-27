@@ -23,6 +23,8 @@ export default function SiteFooter() {
 
         <div className="space-y-2 text-xs">
           <div className="font-black text-ink mb-3">هنرمندان</div>
+          <Link href="/artist/login" className="block text-stone-500 hover:text-burgundy-700">ورود و ثبت‌نام هنرمند</Link>
+          <Link href="/artist/login" className="block text-stone-500 hover:text-burgundy-700">گذاشتن اثر برای فروش</Link>
           <Link href="/about" className="block text-stone-500 hover:text-burgundy-700">درباره هنربان</Link>
           <Link href="/contact" className="block text-stone-500 hover:text-burgundy-700">تماس با ما</Link>
           <Link href="/contact?subject=commission" className="block text-stone-500 hover:text-burgundy-700">سفارش اختصاصی اثر</Link>

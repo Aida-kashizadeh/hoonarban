@@ -180,7 +180,7 @@ export default function HeroBanner({ slides }: { slides: HeroSlide[] }) {
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <Link
-              href="/contact?subject=artist"
+              href="/artist/login"
               className="btn-outline !px-7 !py-3 !text-sm !bg-[#f5ede0]/75 text-burgundy-800 hover:!bg-white"
             >
               پیوستن به هنرمندان
